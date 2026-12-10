@@ -1,0 +1,52 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter (Selected Device) + Docker Backend",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "preLaunchTask": "docker-backend-up",
+      "env": {
+        "JAVA_HOME": "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+      },
+      "toolArgs": [
+        "--dart-define=HOME_ASSIST_HUB_URL=http://127.0.0.1:8000"
+      ]
+    },
+    {
+      "name": "Flutter (Selected Device Only)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "preLaunchTask": "adb-reverse-8000",
+      "env": {
+        "JAVA_HOME": "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+      },
+      "toolArgs": [
+        "--dart-define=HOME_ASSIST_HUB_URL=http://127.0.0.1:8000"
+      ]
+    },
+    {
+      "name": "Docker Backend (Logs)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/../home-assist-backend",
+      "command": "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; if ! docker info >/dev/null 2>&1; then echo 'Docker daemon is not running. Start Colima / OrbStack / Docker Desktop first.'; exit 1; fi; until docker ps -q -f name=home-assist-hub 2>/dev/null | grep -q .; do sleep 1; done; docker compose logs -f home-assist-hub"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch Docker Backend + Flutter (Selected Device)",
+      "configurations": [
+        "Docker Backend (Logs)",
+        "Flutter (Selected Device) + Docker Backend"
+      ],
+      "stopAll": false
+    }
+  ]
+}

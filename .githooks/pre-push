@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+FLUTTER_BIN="${FLUTTER_BIN:-$(command -v flutter || echo "${HOME}/Development/flutter/bin/flutter")}"
+DART_BIN="${DART_BIN:-$(command -v dart || echo "${HOME}/Development/flutter/bin/dart")}"
+
+if [[ ! -x "$FLUTTER_BIN" || ! -x "$DART_BIN" ]]; then
+  echo "ERROR: flutter/dart binaries not found on PATH." >&2
+  exit 1
+fi
+
+echo "[pre-push] Checking commit signatures..."
+UNSIGNED_COMMITS="$(git log --format='%H %G?' HEAD | awk '$2 == "N" {print $1}')"
+if [[ -n "$UNSIGNED_COMMITS" ]]; then
+  echo "ERROR: Unsigned commit(s) detected. Sign all commits before pushing:" >&2
+  echo "$UNSIGNED_COMMITS" >&2
+  exit 1
+fi
+
+echo "[pre-push] Verifying hash-pinned pubspec.lock..."
+"$FLUTTER_BIN" pub get --enforce-lockfile
+
+echo "[pre-push] Checking Dart formatting..."
+"$DART_BIN" format --output=none --set-exit-if-changed lib test
+
+echo "[pre-push] Running Flutter static analyzer..."
+"$FLUTTER_BIN" analyze --fatal-infos
+
+echo "[pre-push] Running Flutter unit and widget tests..."
+"$FLUTTER_BIN" test test/unit test/widget
+
+echo "[pre-push] All mobile checks passed!"

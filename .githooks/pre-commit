@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# 1. Prevent accidental commits of local configs, keystores, or machine-specific files
+FORBIDDEN="$(git diff --cached --name-only | grep -E '(^config\.local\.json$|^\.env($|\.)|\.(keystore|jks)$|key\.properties$|android/local\.properties$)' | grep -vE '^\.env\.example$' || true)"
+if [[ -n "$FORBIDDEN" ]]; then
+  echo "ERROR: Refusing to commit local config or signing file(s):" >&2
+  echo "$FORBIDDEN" >&2
+  exit 1
+fi
+
+# 2. Verify Dart formatting on staged Dart files
+STAGED_DART="$(git diff --cached --name-only --diff-filter=ACMR | grep '\.dart$' || true)"
+if [[ -z "$STAGED_DART" ]]; then
+  exit 0
+fi
+
+DART_BIN="$(command -v dart || echo "${HOME}/Development/flutter/bin/dart")"
+if [[ ! -x "$DART_BIN" ]]; then
+  echo "ERROR: dart binary not found on PATH." >&2
+  exit 1
+fi
+
+echo "[pre-commit] Checking Dart formatting on staged files..."
+# shellcheck disable=SC2086
+"$DART_BIN" format --output=none --set-exit-if-changed $STAGED_DART

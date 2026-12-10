@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "docker-backend-up",
+      "type": "shell",
+      "command": "${workspaceFolder}/../home-assist-backend/scripts/docker_up_wait.sh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker-backend-down",
+      "type": "shell",
+      "command": "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; docker compose down",
+      "options": {
+        "cwd": "${workspaceFolder}/../home-assist-backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "adb-wifi-connect",
+      "type": "shell",
+      "command": "export PATH=\"$HOME/Library/Android/sdk/platform-tools:$PATH\"; adb connect ${input:adbWifiTarget} && adb -s ${input:adbWifiTarget} reverse tcp:8000 tcp:8000",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "adb-reverse-8000",
+      "type": "shell",
+      "command": "export PATH=\"$HOME/Library/Android/sdk/platform-tools:$PATH\"; if command -v adb >/dev/null 2>&1; then adb devices | awk '$2==\"device\" {print $1}' | while read -r serial; do echo \"Setting adb reverse tcp:8000 on $serial\"; adb -s \"$serial\" reverse tcp:8000 tcp:8000 || true; done; fi",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "close": true
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "adbWifiTarget",
+      "type": "promptString",
+      "description": "Android Wireless Debugging IP:Port (e.g. 192.168.1.42:37455)",
+      "default": "192.168.1.100:5555"
+    }
+  ]
+}
