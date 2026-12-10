@@ -20,7 +20,7 @@ dependencies:
   shared_preferences: 2.5.3
   passkeys: 2.21.1
   flutter_blue_plus: 2.3.16
-  permission_handler: 11.4.0
+  permission_handler: 13.1.1
 
 dev_dependencies:
   flutter_test:
